@@ -1,1 +1,0 @@
-# odoo-direct-print-management
