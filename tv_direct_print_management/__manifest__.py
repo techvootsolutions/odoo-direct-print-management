@@ -38,7 +38,13 @@ Replaces the default PDF download behavior with a browser-style print workflow:
     'images': ['static/description/banner.gif'],
     'assets': {
         'web.assets_backend': [
-            'tv_direct_print_management/static/src/**/*',
+            'tv_direct_print_management/static/src/report/direct_print_handler.js',
+            'tv_direct_print_management/static/src/report/account_report_print_handler.js',
+            'tv_direct_print_management/static/src/report/report_utils.js',
+            'tv_direct_print_management/static/src/report/account_report_utils.js',
+            'tv_direct_print_management/static/src/report/direct_print_preview_dialog.js',
+            'tv_direct_print_management/static/src/report/direct_print_preview_dialog.xml',
+            'tv_direct_print_management/static/src/report/direct_print_preview_dialog.scss',
         ],
     },
 }
