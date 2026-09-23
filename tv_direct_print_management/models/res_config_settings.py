@@ -16,12 +16,13 @@ class ResConfigSettings(models.TransientModel):
         super().set_values()
 
         group = self.env.ref(
-            'tv_direct_print_management.group_pdf_preview'
+            'tv_direct_print_management.group_pdf_preview',
+            raise_if_not_found=False,
         )
+        user_group = self.env.ref('base.group_user', raise_if_not_found=False)
 
-        user_group = self.env.ref('base.group_user')
-
-        if self.direct_print_enabled:
-            user_group.implied_ids = [(4, group.id)]
-        else:
-            user_group.implied_ids = [(3, group.id)]
+        if group and user_group:
+            if self.direct_print_enabled:
+                user_group.sudo().write({'implied_ids': [(4, group.id)]})
+            else:
+                user_group.sudo().write({'implied_ids': [(3, group.id)]})

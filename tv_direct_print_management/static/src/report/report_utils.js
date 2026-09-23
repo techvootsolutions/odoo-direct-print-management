@@ -1,7 +1,9 @@
+/** @odoo-module **/
+
 import { _t } from "@web/core/l10n/translation";
 import { browser } from "@web/core/browser/browser";
 import { download, downloadFile, parse } from "@web/core/network/download";
-import { ConnectionLostError, makeErrorFromResponse, rpc } from "@web/core/network/rpc";
+import { ConnectionLostError, makeErrorFromResponse, jsonrpc } from "@web/core/network/rpc_service";
 import { getReportUrl } from "@web/webclient/actions/reports/utils";
 
 const LOAD_TIMEOUT_MS = 30000;
@@ -13,7 +15,7 @@ const PRINT_SETTLE_MS = 300;
  * @returns {Promise<string>}
  */
 export async function checkWkhtmltopdf() {
-    checkWkhtmltopdf.statusProm ||= rpc("/report/check_wkhtmltopdf");
+    checkWkhtmltopdf.statusProm ||= jsonrpc("/report/check_wkhtmltopdf");
     return checkWkhtmltopdf.statusProm;
 }
 

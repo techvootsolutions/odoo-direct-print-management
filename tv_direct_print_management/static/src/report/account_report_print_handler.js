@@ -1,5 +1,7 @@
+/** @odoo-module **/
+
 import { registry } from "@web/core/registry";
-import { user } from "@web/core/user";
+import { download } from "@web/core/network/download";
 import { DirectPrintPreviewDialog } from "./direct_print_preview_dialog";
 import {
     downloadAccountReportPdf,
@@ -8,8 +10,34 @@ import {
 } from "./account_report_utils";
 import { checkWkhtmltopdf } from "./report_utils";
 
-const actionHandlers = registry.category("action_handlers");
-const defaultAccountReportDownload = actionHandlers.get("ir_actions_account_report_download");
+/**
+ * Standard Odoo 17 account report download execution (fallback).
+ */
+async function fallbackAccountReportDownload({ env, action }) {
+    env.services.ui.block();
+
+    const url = "/account_reports";
+    const data = action.data;
+
+    try {
+        await download({ url, data });
+        env.services.action.doAction({ type: "ir.actions.act_window_close" });
+    } catch (e) {
+        if (e.exceptionName === "AccountReportFileDownloadException") {
+            const reportOptions = JSON.parse(data.options);
+            const reportAction = await env.services.orm.call(
+                "account.report",
+                "open_account_report_file_download_error_wizard",
+                [reportOptions.report_id, e.data.arguments[0], e.data.arguments[1]]
+            );
+            env.services.action.doAction(reportAction);
+        } else {
+            throw e;
+        }
+    } finally {
+        env.services.ui.unblock();
+    }
+}
 
 /**
  * Replace the default account report download handler for PDF exports when direct
@@ -18,8 +46,8 @@ const defaultAccountReportDownload = actionHandlers.get("ir_actions_account_repo
 async function directPrintAccountReportDownload({ env, action, options }) {
     const { data } = action;
 
-    if (data.file_generator !== "export_to_pdf") {
-        return defaultAccountReportDownload({ env, action, options });
+    if (!data || data.file_generator !== "export_to_pdf") {
+        return fallbackAccountReportDownload({ env, action, options });
     }
 
     const enabledPromise =
@@ -33,7 +61,7 @@ async function directPrintAccountReportDownload({ env, action, options }) {
     ]);
 
     if (!directPrintEnabled || !["upgrade", "ok"].includes(wkhtmlStatus)) {
-        return defaultAccountReportDownload({ env, action, options });
+        return fallbackAccountReportDownload({ env, action, options });
     }
 
     env.services.ui.block();
@@ -42,7 +70,7 @@ async function directPrintAccountReportDownload({ env, action, options }) {
         const { blob } = await fetchAccountReportPdf(data);
         previewUrl = URL.createObjectURL(blob);
     } catch {
-        return defaultAccountReportDownload({ env, action, options });
+        return fallbackAccountReportDownload({ env, action, options });
     } finally {
         env.services.ui.unblock();
     }
@@ -58,7 +86,7 @@ async function directPrintAccountReportDownload({ env, action, options }) {
                 previewMode: "pdf",
                 title,
                 defaultPrinter: action.default_printer,
-                userContext: user.context,
+                userContext: env.services.user?.context || {},
                 autoPrint: true,
                 downloadPdf: () => downloadAccountReportPdf(data),
             },
@@ -69,6 +97,9 @@ async function directPrintAccountReportDownload({ env, action, options }) {
     options?.onClose?.();
 }
 
-actionHandlers.add("ir_actions_account_report_download", directPrintAccountReportDownload, {
-    force: true,
-});
+registry
+    .category("action_handlers")
+    .add("ir_actions_account_report_download", directPrintAccountReportDownload, {
+        force: true,
+    });
+

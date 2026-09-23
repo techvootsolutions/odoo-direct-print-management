@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app string="Direct Print" name="tv_direct_print_management" groups="base.group_system">
+                <app data-string="Direct Print" string="Direct Print" name="tv_direct_print_management" data-key="tv_direct_print_management" groups="base.group_system">
                     <block title="Print Preview">
                         <setting string="Direct Print Preview" help="Open PDF reports in a browser print preview dialog instead of downloading them directly.">
                             <field name="direct_print_enabled"/>

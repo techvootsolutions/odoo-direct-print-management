@@ -1,5 +1,6 @@
+/** @odoo-module **/
+
 import { registry } from "@web/core/registry";
-import { user } from "@web/core/user";
 import { DirectPrintPreviewDialog } from "./direct_print_preview_dialog";
 import {
     checkWkhtmltopdf,
@@ -11,7 +12,7 @@ import {
 /**
  * Global handler for ir.actions.report that opens a PDF print preview.
  *
- * Registered on the official Odoo 19 extension point:
+ * Registered on the official Odoo 17 extension point:
  * registry.category("ir.actions.report handlers")
  */
 async function directPrintReportHandler(action, options, env) {
@@ -24,9 +25,9 @@ async function directPrintReportHandler(action, options, env) {
         return false;
     }
 
-    const { dialog, orm, ui } = env.services;
+    const { dialog, orm, ui, user } = env.services;
 
-    const downloadContext = { ...user.context };
+    const downloadContext = { ...(user ? user.context : {}) };
     if (action.context) {
         Object.assign(downloadContext, action.context);
     }

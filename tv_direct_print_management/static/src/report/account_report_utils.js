@@ -1,7 +1,9 @@
+/** @odoo-module **/
+
 import { _t } from "@web/core/l10n/translation";
 import { browser } from "@web/core/browser/browser";
 import { download, parse } from "@web/core/network/download";
-import { ConnectionLostError, makeErrorFromResponse } from "@web/core/network/rpc";
+import { ConnectionLostError, makeErrorFromResponse } from "@web/core/network/rpc_service";
 
 /**
  * Parse a human-readable title from an account report download action.
