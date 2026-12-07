@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="tv_direct_print_management.DirectPrintPreviewDialog">
+        <Dialog
+            title="this.dialogTitle"
+            size="'fs'"
+            footer="false"
+            contentClass="'o_direct_print_preview_dialog'"
+            bodyClass="'p-0'"
+            withBodyPadding="false">
+            <div class="o_direct_print_preview_container d-flex flex-column h-100">
+                <div class="o_direct_print_preview_toolbar d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-view">
+                    <div class="o_direct_print_printer_info text-muted">
+                        <i class="oi me-2" data-icon="print" title="Default printer"/>
+                        <span class="fw-bold" t-out="this.defaultPrinterLabel"/>
+                    </div>
+                    <div class="o_direct_print_preview_actions d-flex gap-2">
+                        <button type="button" class="btn btn-primary" t-on-click="this.triggerPrint">
+                            <i class="oi me-1" data-icon="print"/>
+                            Print
+                        </button>
+                        <button type="button" class="btn btn-secondary" t-on-click="this.onDownload">
+                            <i class="oi me-1" data-icon="download"/>
+                            Download PDF
+                        </button>
+                        <button type="button" class="btn btn-light" t-on-click="this.onClose">
+                            Close
+                        </button>
+                    </div>
+                </div>
+                <div class="o_direct_print_preview_frame flex-grow-1 position-relative">
+                    <div t-if="this.state.isLoading" class="o_direct_print_loading d-flex align-items-center justify-content-center">
+                        <i class="oi oi-spin oi-2x text-primary" data-icon="progress_activity"/>
+                        <span class="ms-3 text-muted">Loading preview...</span>
+                    </div>
+                    <iframe
+                        t-ref="this.iframeRef"
+                        class="o_direct_print_iframe w-100 h-100 border-0"
+                        t-att-class="{ 'opacity-0': this.state.isLoading }"
+                        t-att-src="this.previewSrc"
+                        t-att-title="this.dialogTitle"
+                        t-on-load="this.onViewerLoad"/>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+
+</templates>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_pdf_preview" model="res.groups">
+        <field name="name">Manage Pdf Preview</field>
+    </record>
+</odoo>

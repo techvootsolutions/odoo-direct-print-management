@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_printer_configuration_user,printer.configuration.user,printer.configuration,base.group_user,crud,
+printer_configuration_company_rule,Printer Configuration: multi-company,printer.configuration,,crud,"[('company_id', 'in', company_ids)]"
+printer_configuration_user_rule,Printer Configuration: user access,printer.configuration,,crud,"['|', ('user_id', '=', user.id), ('user_id', '=', False)]"
